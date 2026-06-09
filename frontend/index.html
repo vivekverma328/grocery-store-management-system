@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grocery Store Management</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+    }
+
+    header {
+      background: #1f2937;
+      color: white;
+      padding: 20px 32px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: #d1d5db;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .metric-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 15px;
+    }
+
+    .metric-card strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 24px;
+      color: #111827;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: #111827;
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input,
+    select {
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button.secondary {
+      background: #64748b;
+    }
+
+    button.secondary:hover {
+      background: #475569;
+    }
+
+    button.danger {
+      background: #dc2626;
+    }
+
+    button.danger:hover {
+      background: #b91c1c;
+    }
+
+    button.success {
+      background: #16a34a;
+    }
+
+    button.success:hover {
+      background: #15803d;
+    }
+
+    .message {
+      font-weight: bold;
+      color: #2563eb;
+      margin: 10px 0;
+    }
+
+    .error {
+      color: #dc2626;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    .section-title {
+      margin: 32px 0 16px;
+      font-size: 24px;
+      color: #111827;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .badge.admin {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge.staff {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.customer {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .product-row,
+    .order-row,
+    .cart-row {
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #f9fafb;
+      margin-bottom: 10px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .muted {
+      color: #6b7280;
+    }
+
+    .out-of-stock {
+      color: #dc2626;
+      font-weight: bold;
+    }
+
+    .summary-box {
+      margin-top: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      line-height: 1.6;
+      min-height: 48px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Grocery Store Management</h1>
+    <p>Manage products, orders, inventory, and store operations from a single dashboard.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Auth</h2>
+
+      <form id="signupForm">
+        <input type="text" id="signupName" placeholder="Name" required />
+        <input type="email" id="signupEmail" placeholder="Email" required />
+        <input type="password" id="signupPassword" placeholder="Password" required />
+        <button type="submit">Signup</button>
+      </form>
+
+      <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Email" required />
+        <input type="password" id="loginPassword" placeholder="Password" required />
+        <button type="submit">Login</button>
+        <button type="button" class="secondary" onclick="logout()">Logout</button>
+      </form>
+
+      <p id="authMessage" class="message"></p>
+      <p>Current role: <span id="currentRole" class="badge">guest</span></p>
+    </section>
+
+    <h2 class="section-title">Customer Area</h2>
+
+    <div class="grid">
+      <section class="card" id="customerProductsSection">
+        <h2>Products</h2>
+        <p class="muted">Browse available products and add items to your cart.</p>
+        <p id="productMessage" class="message"></p>
+        <button class="secondary" onclick="getProducts()">Refresh Products</button>
+        <div id="productsList"></div>
+      </section>
+
+      <section class="card" id="cartSection">
+        <h2>Cart</h2>
+        <p id="cartMessage" class="message"></p>
+        <button class="secondary" onclick="getCart()">Refresh Cart</button>
+        <div id="cartItemsList"></div>
+        <h3 id="cartTotal">Total: ₹0</h3>
+        <button class="success" onclick="placeOrder()">Place Order</button>
+      </section>
+    </div>
+
+    <section class="card" id="myOrdersSection">
+      <h2>My Orders</h2>
+      <p id="orderMessage" class="message"></p>
+      <button class="secondary" onclick="getMyOrders()">Refresh My Orders</button>
+      <div id="ordersList"></div>
+    </section>
+
+    <section id="adminSection">
+      <h2 class="section-title">Admin / Staff Area</h2>
+
+      <section class="card">
+        <h2>Product Management</h2>
+        <p class="muted">Admins/staff can create and update inventory. Product edit/delete buttons appear in the product list.</p>
+
+        <form id="productForm">
+          <input type="text" id="productName" placeholder="Product Name" required />
+          <input type="number" id="productPrice" placeholder="Price" required />
+          <input type="number" id="productStock" placeholder="Stock" required />
+          <button type="submit" id="productSubmitBtn">Add Product</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Admin Dashboard</h2>
+        <p id="dashboardMessage" class="message"></p>
+        <button class="secondary" onclick="getDashboardStats()">Refresh Dashboard</button>
+
+        <div class="dashboard-grid">
+          <div class="metric-card">Products <strong id="totalProducts">0</strong></div>
+          <div class="metric-card">Orders <strong id="totalOrders">0</strong></div>
+          <div class="metric-card">Pending <strong id="pendingOrders">0</strong></div>
+          <div class="metric-card">Delivered <strong id="deliveredOrders">0</strong></div>
+          <div class="metric-card">Low Stock <strong id="lowStockItems">0</strong></div>
+          <div class="metric-card">Revenue ₹<strong id="revenue">0</strong></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>AI Store Summary</h2>
+        <p id="aiMessage" class="message"></p>
+        <button onclick="generateStoreSummary()">Generate Summary</button>
+        <div id="aiSummary" class="summary-box"></div>
+      </section>
+
+      <section class="card">
+        <h2>Admin Orders</h2>
+        <p id="adminOrderMessage" class="message"></p>
+        <button class="secondary" onclick="getAllOrders()">Refresh All Orders</button>
+        <div id="adminOrdersList"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const AUTH_API_URL = "http://localhost:8080/api/v1/auth";
+    const PRODUCT_API_URL = "http://localhost:8080/api/v1/products";
+    const CART_API_URL = "http://localhost:8080/api/v1/cart";
+    const ORDER_API_URL = "http://localhost:8080/api/v1/orders";
+    const ADMIN_ORDER_API_URL = "http://localhost:8080/api/v1/admin/orders";
+    const DASHBOARD_API_URL = "http://localhost:8080/api/v1/admin/dashboard";
+    const AI_API_URL = "http://localhost:8080/api/v1/admin/ai/store-summary";
+
+    let token = localStorage.getItem("token");
+    let role = localStorage.getItem("role");
+    let editingProductId = null;
+
+    function isAdminOrStaff() {
+      return role === "admin" || role === "staff";
+    }
+
+    function updateUIByRole() {
+      const adminSection = document.getElementById("adminSection");
+      const currentRole = document.getElementById("currentRole");
+
+      currentRole.innerText = role || "guest";
+      currentRole.className = `badge ${role || ""}`;
+
+      adminSection.style.display = isAdminOrStaff() ? "block" : "none";
+    }
+
+    function setMessage(id, text, isError = false) {
+      const el = document.getElementById(id);
+      el.innerText = text;
+      el.className = isError ? "message error" : "message";
+    }
+
+    function showAuthMessage(text, isError = false) {
+      setMessage("authMessage", text, isError);
+    }
+
+    function showProductMessage(text, isError = false) {
+      setMessage("productMessage", text, isError);
+    }
+
+    function showCartMessage(text, isError = false) {
+      setMessage("cartMessage", text, isError);
+    }
+
+    function showOrderMessage(text, isError = false) {
+      setMessage("orderMessage", text, isError);
+    }
+
+    function showAdminOrderMessage(text, isError = false) {
+      setMessage("adminOrderMessage", text, isError);
+    }
+
+    function showDashboardMessage(text, isError = false) {
+      setMessage("dashboardMessage", text, isError);
+    }
+
+    function showAIMessage(text, isError = false) {
+      setMessage("aiMessage", text, isError);
+    }
+
+    async function signup(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("signupName").value;
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      const res = await fetch(`${AUTH_API_URL}/signup`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email, password })
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showAuthMessage(result.message || result.error || "Signup failed", true);
+        return;
+      }
+
+      showAuthMessage("Signup successful. Now login.");
+      document.getElementById("signupForm").reset();
+    }
+
+    async function login(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+
+      const res = await fetch(`${AUTH_API_URL}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email, password })
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showAuthMessage(result.message || result.error || "Login failed", true);
+        return;
+      }
+
+      token = result.data.token;
+      role = result.data.role;
+
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", role);
+
+      showAuthMessage("Login successful");
+      showOrderMessage("");
+      showAdminOrderMessage("");
+      showCartMessage("");
+      showProductMessage("");
+      document.getElementById("loginForm").reset();
+
+      updateUIByRole();
+      getProducts();
+      getCart();
+      getMyOrders();
+
+      if (isAdminOrStaff()) {
+        getAllOrders();
+        getDashboardStats();
+      }
+    }
+
+    function logout() {
+      token = null;
+      role = null;
+
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+
+      showAuthMessage("Logged out");
+      showCartMessage("");
+      showOrderMessage("");
+      showAdminOrderMessage("");
+      showDashboardMessage("");
+      showAIMessage("");
+
+      document.getElementById("cartItemsList").innerHTML = "";
+      document.getElementById("ordersList").innerHTML = "";
+      document.getElementById("adminOrdersList").innerHTML = "";
+      document.getElementById("aiSummary").innerText = "";
+      document.getElementById("cartTotal").innerText = "Total: ₹0";
+
+      updateUIByRole();
+      getProducts();
+    }
+
+    async function getProducts() {
+      const res = await fetch(PRODUCT_API_URL);
+      const result = await res.json();
+
+      const productsList = document.getElementById("productsList");
+      productsList.innerHTML = "";
+
+      if (!res.ok) {
+        showProductMessage(result.message || result.error || "Failed to fetch products", true);
+        return;
+      }
+
+      if (!result.data || result.data.length === 0) {
+        productsList.innerHTML = "<p>No products found</p>";
+        return;
+      }
+
+      result.data.forEach(product => {
+        const div = document.createElement("div");
+        div.className = "product-row";
+
+        const cartButton = product.stock > 0
+          ? `<button onclick="addToCart(${product.id})">Add to Cart</button>`
+          : `<span class="out-of-stock">Out of Stock</span>`;
+
+        const adminButtons = isAdminOrStaff()
+          ? `
+              <button onclick="editProduct(${product.id}, '${escapeSingleQuote(product.name)}', ${product.price}, ${product.stock})">Edit</button>
+              <button class="danger" onclick="deleteProduct(${product.id})">Delete</button>
+            `
+          : "";
+
+        div.innerHTML = `
+          <strong>${product.name}</strong><br />
+          Price: ₹${product.price} | Stock: ${product.stock}
+          <div class="actions">
+            ${cartButton}
+            ${adminButtons}
+          </div>
+        `;
+
+        productsList.appendChild(div);
+      });
+    }
+
+    function escapeSingleQuote(text) {
+      return String(text).replace(/'/g, "\\'");
+    }
+
+    function editProduct(id, name, price, stock) {
+      editingProductId = id;
+
+      document.getElementById("productName").value = name;
+      document.getElementById("productPrice").value = price;
+      document.getElementById("productStock").value = stock;
+      document.getElementById("productSubmitBtn").innerText = "Update Product";
+
+      showProductMessage(`Editing product ID ${id}`);
+    }
+
+    async function saveProduct(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("productName").value;
+      const price = Number(document.getElementById("productPrice").value);
+      const stock = Number(document.getElementById("productStock").value);
+
+      const url = editingProductId ? `${PRODUCT_API_URL}/${editingProductId}` : PRODUCT_API_URL;
+      const method = editingProductId ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ name, price, stock })
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showProductMessage(result.message || result.error || "Product operation failed", true);
+        return;
+      }
+
+      showProductMessage(editingProductId ? "Product updated successfully" : "Product created successfully");
+
+      editingProductId = null;
+      document.getElementById("productSubmitBtn").innerText = "Add Product";
+      document.getElementById("productForm").reset();
+
+      getProducts();
+      if (isAdminOrStaff()) getDashboardStats();
+    }
+
+    async function deleteProduct(id) {
+      const res = await fetch(`${PRODUCT_API_URL}/${id}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showProductMessage(result.message || result.error || "Failed to delete product", true);
+        return;
+      }
+
+      showProductMessage("Product deleted successfully");
+      getProducts();
+      if (isAdminOrStaff()) getDashboardStats();
+    }
+
+    async function addToCart(productId) {
+      if (!token) {
+        showCartMessage("Please login first", true);
+        return;
+      }
+
+      const quantityInput = prompt("Enter quantity", "1");
+      const quantity = Number(quantityInput);
+
+      if (!quantity || quantity <= 0) {
+        showCartMessage("Quantity must be greater than 0", true);
+        return;
+      }
+
+      const res = await fetch(`${CART_API_URL}/items`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ product_id: productId, quantity })
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showCartMessage(result.message || result.error || "Failed to add item to cart", true);
+        return;
+      }
+
+      showCartMessage("Item added to cart");
+      getCart();
+    }
+
+    async function getCart() {
+      if (!token) {
+        showCartMessage("Please login first", true);
+        return;
+      }
+
+      const res = await fetch(CART_API_URL, {
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+
+      const result = await res.json();
+
+      const cartItemsList = document.getElementById("cartItemsList");
+      cartItemsList.innerHTML = "";
+
+      if (!res.ok) {
+        showCartMessage(result.message || result.error || "Failed to fetch cart", true);
+        return;
+      }
+
+      const cart = result.data;
+
+      if (!cart.items || cart.items.length === 0) {
+        cartItemsList.innerHTML = "<p>Cart is empty</p>";
+        document.getElementById("cartTotal").innerText = "Total: ₹0";
+        return;
+      }
+
+      cart.items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "cart-row";
+
+        div.innerHTML = `
+          <strong>${item.name}</strong><br />
+          ₹${item.price} x ${item.quantity} = ₹${item.subtotal}
+          <div class="actions">
+            <button class="danger" onclick="removeCartItem(${item.id})">Remove</button>
+          </div>
+        `;
+
+        cartItemsList.appendChild(div);
+      });
+
+      document.getElementById("cartTotal").innerText = `Total: ₹${cart.total}`;
+    }
+
+    async function removeCartItem(itemId) {
+      if (!token) {
+        showCartMessage("Please login first", true);
+        return;
+      }
+
+      const res = await fetch(`${CART_API_URL}/items/${itemId}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showCartMessage(result.message || result.error || "Failed to remove item", true);
+        return;
+      }
+
+      showCartMessage("Item removed from cart");
+      getCart();
+    }
+
+    async function placeOrder() {
+      if (!token) {
+        showCartMessage("Please login first", true);
+        return;
+      }
+
+      const res = await fetch(ORDER_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({})
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showCartMessage(result.message || result.error || "Failed to place order", true);
+        return;
+      }
+
+      showCartMessage("Order placed successfully");
+      getCart();
+      getProducts();
+      getMyOrders();
+      if (isAdminOrStaff()) {
+        getAllOrders();
+        getDashboardStats();
+      }
+    }
+
+    async function getMyOrders() {
+      if (!token) {
+        showOrderMessage("Please login first", true);
+        return;
+      }
+
+      const res = await fetch(ORDER_API_URL, {
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+
+      const result = await res.json();
+
+      const ordersList = document.getElementById("ordersList");
+      ordersList.innerHTML = "";
+
+      if (!res.ok) {
+        showOrderMessage(result.message || result.error || "Failed to fetch orders", true);
+        return;
+      }
+
+      if (!result.data || result.data.length === 0) {
+        ordersList.innerHTML = "<p>No orders found</p>";
+        return;
+      }
+
+      result.data.forEach(order => {
+        ordersList.appendChild(renderOrder(order, false));
+      });
+    }
+
+    async function getAllOrders() {
+      if (!token) {
+        showAdminOrderMessage("Please login first", true);
+        return;
+      }
+
+      const res = await fetch(ADMIN_ORDER_API_URL, {
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+
+      const result = await res.json();
+
+      const adminOrdersList = document.getElementById("adminOrdersList");
+      adminOrdersList.innerHTML = "";
+
+      if (!res.ok) {
+        showAdminOrderMessage(result.message || result.error || "Failed to fetch all orders", true);
+        return;
+      }
+
+      showOrderMessage("");
+
+      if (!result.data || result.data.length === 0) {
+        adminOrdersList.innerHTML = "<p>No orders found</p>";
+        return;
+      }
+
+      result.data.forEach(order => {
+        adminOrdersList.appendChild(renderOrder(order, true));
+      });
+    }
+
+    function renderOrder(order, isAdminView) {
+      const div = document.createElement("div");
+      div.className = "order-row";
+
+      const itemsHTML = order.items.map(item => {
+        return `
+          <li>
+            ${item.name} ₹${item.price_at_purchase} x ${item.quantity} = ₹${item.subtotal}
+          </li>
+        `;
+      }).join("");
+
+      const adminControls = isAdminView
+        ? `
+            <select id="status-${order.id}">
+              <option value="pending" ${order.status === "pending" ? "selected" : ""}>Pending</option>
+              <option value="packed" ${order.status === "packed" ? "selected" : ""}>Packed</option>
+              <option value="delivered" ${order.status === "delivered" ? "selected" : ""}>Delivered</option>
+              <option value="cancelled" ${order.status === "cancelled" ? "selected" : ""}>Cancelled</option>
+            </select>
+            <button onclick="updateOrderStatus(${order.id})">Update Status</button>
+          `
+        : "";
+
+      div.innerHTML = `
+        <strong>Order #${order.id}</strong><br />
+        ${isAdminView ? `User ID: ${order.user_id}<br />` : ""}
+        Status: <strong>${order.status}</strong><br />
+        Total: ₹${order.total_amount}<br />
+        Date: ${order.created_at}<br />
+        Items:
+        <ul>${itemsHTML}</ul>
+        <div class="actions">${adminControls}</div>
+      `;
+
+      return div;
+    }
+
+    async function updateOrderStatus(orderId) {
+      if (!token) {
+        showAdminOrderMessage("Please login first", true);
+        return;
+      }
+
+      const status = document.getElementById(`status-${orderId}`).value;
+
+      const res = await fetch(`${ADMIN_ORDER_API_URL}/${orderId}/status`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ status })
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showAdminOrderMessage(result.message || result.error || "Failed to update order status", true);
+        return;
+      }
+
+      showAdminOrderMessage("Order status updated successfully");
+      getAllOrders();
+      getMyOrders();
+      getDashboardStats();
+    }
+
+    async function getDashboardStats() {
+      if (!token) {
+        showDashboardMessage("Please login first", true);
+        return;
+      }
+
+      const res = await fetch(DASHBOARD_API_URL, {
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showDashboardMessage(result.message || result.error || "Failed to fetch dashboard", true);
+        return;
+      }
+
+      const stats = result.data;
+
+      document.getElementById("totalProducts").innerText = stats.total_products;
+      document.getElementById("totalOrders").innerText = stats.total_orders;
+      document.getElementById("pendingOrders").innerText = stats.pending_orders;
+      document.getElementById("deliveredOrders").innerText = stats.delivered_orders;
+      document.getElementById("lowStockItems").innerText = stats.low_stock_items;
+      document.getElementById("revenue").innerText = stats.revenue;
+
+      showDashboardMessage("Dashboard updated");
+    }
+
+    async function generateStoreSummary() {
+      if (!token) {
+        showAIMessage("Please login first", true);
+        return;
+      }
+
+      const res = await fetch(AI_API_URL, {
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        showAIMessage(result.message || result.error || "Failed to generate AI summary", true);
+        return;
+      }
+
+      document.getElementById("aiSummary").innerText = result.data.summary;
+      showAIMessage("AI summary generated");
+    }
+
+    document.getElementById("signupForm").addEventListener("submit", signup);
+    document.getElementById("loginForm").addEventListener("submit", login);
+    document.getElementById("productForm").addEventListener("submit", saveProduct);
+
+    updateUIByRole();
+    getProducts();
+
+    if (token) {
+      getCart();
+      getMyOrders();
+
+      if (isAdminOrStaff()) {
+        getAllOrders();
+        getDashboardStats();
+      }
+    }
+  </script>
+</body>
+</html>

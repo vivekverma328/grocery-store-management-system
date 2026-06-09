@@ -1,0 +1,16 @@
+# Environment
+.env
+
+# Build files
+*.exe
+*.out
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/settings.json
+
+# Logs
+*.log
